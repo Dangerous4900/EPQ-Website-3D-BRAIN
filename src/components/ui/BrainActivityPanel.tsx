@@ -100,7 +100,7 @@ export function BrainActivityPanel() {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -30 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="landscape-compact-drawer fixed top-20 md:top-24 left-4 md:left-10 bottom-4 w-[360px] md:w-[440px] max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50 rounded-2xl shadow-2xl border border-white/20 backdrop-blur-2xl bg-black/75"
+          className="landscape-compact-drawer fixed top-20 md:top-24 left-4 md:left-10 bottom-16 md:bottom-20 w-[360px] md:w-[440px] max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50 rounded-2xl shadow-2xl border border-white/20 backdrop-blur-2xl bg-black/75"
         >
           {/* Header */}
           <div className="p-4 md:p-5 border-b border-white/10 flex justify-between items-center bg-black/40">

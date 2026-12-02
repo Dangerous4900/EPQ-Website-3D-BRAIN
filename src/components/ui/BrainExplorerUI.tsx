@@ -421,6 +421,7 @@ export function BrainExplorerUI() {
     triggerExport,
     triggerZoomIn, triggerZoomOut,
     isUIMinimized, setIsUIMinimized,
+    showWelcome, isTutorialActive,
     hoveredPart, setHoveredPart,
     isBrainActivityOpen, setIsBrainActivityOpen,
     activeActivity, setActiveActivity,
@@ -462,6 +463,40 @@ export function BrainExplorerUI() {
       cancelAnimationFrame(animFrame);
     };
   }, []);
+
+  // Automatically enable Hide UI mode if no touch/input is detected for 1 minute (60s)
+  useEffect(() => {
+    if (isUIMinimized || showWelcome || isTutorialActive) return;
+
+    let inactivityTimer: ReturnType<typeof setTimeout>;
+    const resetInactivityTimer = () => {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        setIsUIMinimized(true);
+      }, 60_000);
+    };
+
+    const activityEvents: Array<keyof WindowEventMap> = [
+      'touchstart',
+      'touchmove',
+      'pointerdown',
+      'mousemove',
+      'wheel',
+      'keydown',
+    ];
+
+    activityEvents.forEach((evt) =>
+      window.addEventListener(evt, resetInactivityTimer, { passive: true, capture: true })
+    );
+    resetInactivityTimer();
+
+    return () => {
+      clearTimeout(inactivityTimer);
+      activityEvents.forEach((evt) =>
+        window.removeEventListener(evt, resetInactivityTimer, { capture: true })
+      );
+    };
+  }, [isUIMinimized, showWelcome, isTutorialActive, setIsUIMinimized]);
 
   const blacklist = useMemo(() => [
     '1.1.5.0.0.glb', '1.1.7.0.0.glb', '1.1.8.0.0.glb', '4.0.0.0.0.glb',
@@ -528,14 +563,15 @@ export function BrainExplorerUI() {
   return (
     <div className="landscape-compact-explorer fixed inset-0 z-40 pointer-events-none flex flex-col justify-between pt-24 pb-6 px-6 md:pt-28 md:pb-12 md:px-12">
       
-      {/* Minimize/Maximize Button */}
-      <div className="landscape-compact-drawer absolute top-24 md:top-28 right-6 md:right-12 pointer-events-auto z-[60]" style={{ bottom: 'auto' }}>
+      {/* Minimize/Maximize (Hide UI) Button - Bottom Left */}
+      <div className="absolute bottom-3 md:bottom-6 left-4 md:left-12 pointer-events-auto z-[60]">
         <button
           onClick={() => setIsUIMinimized(!isUIMinimized)}
-          className="p-3 rounded-full glass-panel border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all shadow-lg"
+          className="flex items-center gap-2 px-3.5 py-2.5 rounded-full glass-panel border border-white/20 text-white/75 hover:text-white hover:bg-white/10 transition-all shadow-lg"
           title={isUIMinimized ? "Show Atlas UI" : "Hide Atlas UI"}
         >
-          {isUIMinimized ? <Maximize size={20} /> : <Minimize size={20} />}
+          {isUIMinimized ? <Maximize size={18} /> : <Minimize size={18} />}
+          <span className="text-xs font-medium">{isUIMinimized ? "Show UI" : "Hide UI"}</span>
         </button>
       </div>
 
@@ -543,7 +579,7 @@ export function BrainExplorerUI() {
       {!isUIMinimized && (
         <div className="flex justify-between items-start w-full min-h-0">
           {/* Tools Panel - scrollable on compact landscape screens */}
-          <div className="flex flex-col gap-2 pointer-events-auto max-h-[calc(100dvh-5.5rem)] md:max-h-[calc(100dvh-8.5rem)] overflow-y-auto pr-1">
+          <div className="flex flex-col gap-2 pointer-events-auto max-h-[calc(100dvh-9rem)] md:max-h-[calc(100dvh-11rem)] overflow-y-auto pr-1">
             <div className="glass-panel p-2 flex flex-col gap-2">
               <button 
                 onClick={() => {
@@ -830,7 +866,7 @@ export function BrainExplorerUI() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="landscape-compact-drawer absolute top-24 md:top-28 left-6 md:left-12 bottom-6 w-80 max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
+            className="landscape-compact-drawer absolute top-24 md:top-28 left-6 md:left-12 bottom-16 md:bottom-20 w-80 max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
           >
             <div className="p-4 border-b border-white/10 flex justify-between items-center bg-black/40">
               <h3 className="font-semibold">Parts</h3>
@@ -917,7 +953,7 @@ export function BrainExplorerUI() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="landscape-compact-drawer absolute top-24 md:top-28 left-6 md:left-12 bottom-6 w-80 max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
+            className="landscape-compact-drawer absolute top-24 md:top-28 left-6 md:left-12 bottom-16 md:bottom-20 w-80 max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
           >
             <div className="p-4 border-b border-white/10 flex justify-between items-center bg-black/40">
               <h3 className="font-semibold">Brain Regions</h3>
@@ -977,7 +1013,7 @@ export function BrainExplorerUI() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 pointer-events-auto z-50 flex items-center gap-3 px-4 py-2.5 rounded-full glass-panel border border-amber-500/40 bg-black/85 backdrop-blur-2xl shadow-[0_0_25px_rgba(251,191,36,0.25)]"
+            className="fixed bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 pointer-events-auto z-50 flex items-center gap-3 px-4 py-2 rounded-full glass-panel border border-amber-500/40 bg-black/85 backdrop-blur-2xl shadow-[0_0_25px_rgba(251,191,36,0.25)]"
           >
             <button
               onClick={() => setIsBrainActivityOpen(true)}

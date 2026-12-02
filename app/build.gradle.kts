@@ -35,10 +35,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlinOptions {
-        jvmTarget = "21"
-    }
-
     buildFeatures {
         compose = true
     }
@@ -47,6 +43,27 @@ android {
         // Keep .glb binary 3D models uncompressed inside APK for instant zero-copy streaming
         noCompress += listOf("glb", "gltf", "bin")
     }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
+val ensureOfflineWebBundle by tasks.registering(Exec::class) {
+    val wwwIndex = file("src/main/assets/www/index.html")
+    val rootPkg = rootProject.file("package.json")
+    onlyIf { !wwwIndex.exists() && rootPkg.exists() }
+    workingDir = rootProject.projectDir
+    commandLine(
+        "sh", "-c",
+        "if [ ! -d node_modules ]; then npm install; fi && npm run build"
+    )
+}
+
+tasks.named("preBuild") {
+    dependsOn(ensureOfflineWebBundle)
 }
 
 dependencies {

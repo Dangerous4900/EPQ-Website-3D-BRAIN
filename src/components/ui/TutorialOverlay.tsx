@@ -9,8 +9,8 @@ const TUTORIAL_STEPS = [
   },
   {
     title: "Minimize UI",
-    description: "Want an unobstructed view of the brain? Use the Minimize button in the top right corner to hide all control panels. Click again to Maximize the controls.",
-    position: "top"
+    description: "Want an unobstructed view of the brain? Use the Hide UI button in the bottom left corner to hide all control panels (it also auto-hides after 1 minute of inactivity). Tap Show UI to restore.",
+    position: "bottom"
   },
   {
     title: "Navigation & Zoom",
