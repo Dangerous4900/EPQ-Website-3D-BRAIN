@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { BrainActivity, presetActivities } from '../lib/brainActivityData';
 
 export interface PartSetting {
   customName: string;
@@ -123,6 +124,16 @@ interface AppState {
   setIsTutorialActive: (active: boolean) => void;
   glassyMode: boolean;
   setGlassyMode: (glassy: boolean) => void;
+  isBrainActivityOpen: boolean;
+  setIsBrainActivityOpen: (open: boolean) => void;
+  activeActivity: BrainActivity | null;
+  setActiveActivity: (activity: BrainActivity | null) => void;
+  isActivityLoopPlaying: boolean;
+  setIsActivityLoopPlaying: (playing: boolean) => void;
+  activityFiringStageIndex: number;
+  setActivityFiringStageIndex: (index: number) => void;
+  activitySpeed: 'slow' | 'normal' | 'fast';
+  setActivitySpeed: (speed: 'slow' | 'normal' | 'fast') => void;
 }
 
 export const useStore = create<AppState>((set) => ({
@@ -171,7 +182,9 @@ export const useStore = create<AppState>((set) => ({
     focusedPart: null,
     hoveredPart: null,
     searchQuery: '',
-    isPartsListOpen: false
+    isPartsListOpen: false,
+    isBrainActivityOpen: false,
+    activeActivity: null
   })),
   partSettings: {},
   setPartSetting: (id, settings) => set((state) => ({
@@ -365,5 +378,19 @@ export const useStore = create<AppState>((set) => ({
   setIsTutorialActive: (active) => set({ isTutorialActive: active }),
   glassyMode: false,
   setGlassyMode: (glassy) => set({ glassyMode: glassy }),
+  isBrainActivityOpen: false,
+  setIsBrainActivityOpen: (open) => set({ isBrainActivityOpen: open }),
+  activeActivity: null,
+  setActiveActivity: (activity) => set({ 
+    activeActivity: activity,
+    activityFiringStageIndex: 0,
+    isActivityLoopPlaying: true
+  }),
+  isActivityLoopPlaying: true,
+  setIsActivityLoopPlaying: (playing) => set({ isActivityLoopPlaying: playing }),
+  activityFiringStageIndex: 0,
+  setActivityFiringStageIndex: (index) => set({ activityFiringStageIndex: index }),
+  activitySpeed: 'normal',
+  setActivitySpeed: (speed) => set({ activitySpeed: speed }),
 }));
 

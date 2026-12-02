@@ -1,8 +1,7 @@
 import { Canvas } from '@react-three/fiber';
-import { Environment, CameraControls, Preload } from '@react-three/drei';
+import { Environment, Lightformer, CameraControls, Preload } from '@react-three/drei';
 import { Suspense, useRef, useEffect, useState } from 'react';
 import { BrainModel } from './BrainModel';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { useStore } from '../store/useStore';
 
 function CameraController() {
@@ -91,7 +90,7 @@ export function CanvasContainer({ transparent = false }: { transparent?: boolean
           gl.debug.checkShaderErrors = false;
         }
       }}
-      dpr={1}
+      dpr={[1, 2]}
       onPointerLeave={() => useStore.getState().setHoveredPart(null)}
     >
       <fog attach="fog" args={['#000000', 50, 500]} />
@@ -103,7 +102,17 @@ export function CanvasContainer({ transparent = false }: { transparent?: boolean
       
       <Suspense fallback={null}>
         <BrainModel />
-        {glassyMode && <Environment preset="studio" />}
+        {glassyMode && (
+          <Environment resolution={256}>
+            <group rotation={[-Math.PI / 3, 0, 1]}>
+              <Lightformer form="circle" intensity={4} rotation-x={Math.PI / 2} position={[0, 5, -9]} scale={2} color="#ffffff" />
+              <Lightformer form="circle" intensity={2} rotation-y={Math.PI / 2} position={[-5, 1, -1]} scale={2} color="#e2e8f0" />
+              <Lightformer form="circle" intensity={2} rotation-y={Math.PI / 2} position={[-5, -1, -1]} scale={2} color="#cbd5e1" />
+              <Lightformer form="circle" intensity={2.5} rotation-y={-Math.PI / 2} position={[10, 1, 0]} scale={8} color="#f8fafc" />
+              <Lightformer form="ring" intensity={1.5} rotation-y={Math.PI / 2} position={[0, -5, 0]} scale={10} color="#94a3b8" />
+            </group>
+          </Environment>
+        )}
         <Preload all />
       </Suspense>
 

@@ -1,0 +1,158 @@
+================================================================================
+                    COMPLETE 3D-BRAIN CHRONOLOGICAL DEVELOPMENT LOG
+================================================================================
+
+This document chronicles the complete, exhaustive history of the 3D-BRAIN 
+project—from its initial codebase blueprint through structural iterations,
+architectural states, and recent aesthetic refinements.
+
+================================================================================
+PHASE 1: THE INCEPTION & CORES OF INTERACTIVE WEBGL (Early May 2026)
+================================================================================
+
+[User Goals & Prompts]
+- Design a high-fidelity, client-side React + TypeScript application with 
+  Three.js / React Three Fiber to display a fully interactive 3D Brain model.
+- Enable high-performance rendering of individual anatomical structures from 
+  separate GLB glTF model assets.
+- Integrate real-time WebGL slicing mechanics to perform clean virtual cross-sections
+  (Sagittal, Coronal, and Axial/Horizontal slicing).
+- Introduce a 10-step pedagogical guide (tutorial) showing users how to control 
+  and experience WebGL material properties, camera zooming, and anatomical slicing.
+
+[System Implementation & Engineering Actions]
+- Initialized a Vite project configured with custom React Three Fiber and Three.js binders.
+- Configured three custom virtual slicing planes mapped to shader clip parameters 
+  to expose subcortical geometries cleanly on-demand without clipping artifacts.
+- Constructed the interactive step-by-step HUD tutorial to guide users through 
+  rotating, selecting, and slicing structural regions.
+- Added base controls: Zoom In/Out, Explode View (translating models outward from the 
+  center), Auto-Rotate, and 3D Mesh Wireframe toggling.
+
+
+================================================================================
+PHASE 2: STRUCTURAL CLASSIFICATION & MEDICAL ALIGNMENT (The "OG" State - May 7, 2026)
+================================================================================
+
+[User Goals & Prompts]
+- Segment models into distinct visual channels: "Outer / Transparent" regions (to 
+  keep the structural context of the outer lobes without blocking visibility) and 
+  "Inner / Solid" subcortical regions (to highlight structures buried deep in the brain).
+- Ensure specific brain parts correspond dynamically to custom transparency sliders.
+- Establish an anatomical blacklist to hide non-essential or cluttered visual 
+  assets (e.g., Insular Cortex, Hypothalamus, certain ventricular paths).
+
+[System Implementation & Engineering Actions]
+- Authored categorization rules based on GLB prefix numbers:
+  * Outer lobes (Frontal, Parietal, Occipital, Temporal, Cerebellum) are routed 
+    to the outer transparency shader slider, allowing them to fade to glass.
+  * Subcortical regions (such as Thalamus, Caudate, Putamen, Globus Pallidus, 
+    Limbic parts, and Brain Stem cores) are whitelisted as solid, opaque meshes.
+- Stripped blacklisted parts (e.g. `1.1.5.0.0` Insular Cortex, orbitofrontal cortex segments, 
+  peduncles) entirely from loading pipelines to guarantee clean, un-cluttered visual space.
+
+
+================================================================================
+PHASE 3: ANATOMICAL NOMENCLATURE & REVERT TO HUMAN LABELS (May 11, 2026)
+================================================================================
+
+[User Goals & Prompts]
+- Revert obscure Latin numeric anatomical identifiers to highly readable, 
+  conventional English human-friendly labels (reverting Latin technical codes).
+- Correct mistaken asset structures (e.g. mapping Putamen correctly to Ventricles, 
+  and Cingulate Gyrus to Corpus Callosum).
+
+[System Implementation & Engineering Actions]
+- Edited the mapping indices to rename crucial parts:
+  * `1.1.5.4.0` -> Claustrum
+  * `1.1.6.4.1` -> Caudate nucleus
+  * `1.1.6.4.2.1` -> Putamen
+  * `1.1.6.4.2.2` -> Globus pallidus internal segment
+  * `5.2.0.0.0` -> Lateral ventricles
+  * `1.1.5.1.0` -> Corpus Callosum
+  * `3.4.0.0.0` -> Thalamus
+  * `1.1.4.3.3` -> Hippocampus proper
+  * `1.1.4.3.2` -> Dentate gyrus
+  * `1.1.10.0.0` -> Nucleus accumbens
+- Overhauled static dictionary mappings so that search results, label tags, and 
+  hud hover cards automatically display these plain English medical definitions.
+
+
+================================================================================
+PHASE 4: STRUCTURAL ISOLATION & THE "PERFECT" ARCHITECTURAL STATE (May 12, 2026)
+================================================================================
+
+[User Goals & Prompts]
+- Replace the simple text search bar with a professional, structured sidebar 
+  "Regions Selector" to let users focus on and isolate functional neural networks 
+  (Limbic System, Cerebral Cortex, Basal Ganglia, Ventricles, Brain Stem).
+- When a region is active, make other models non-interactive and softly faded.
+- Enhance part panels to expose a concise "Main Function" text block for quick learning.
+- Clean up problematic static assets (exclude auditory GLB `1.1.4.6.1.glb` and wireframe toggles).
+
+[System Implementation & Engineering Actions]
+- Designed and coded the Regions Selector sidebar component with active system isolation.
+- Integrated interaction blocking: clicking an item outside of the currently 
+  selected regional cohort is ignored, and non-active elements fade gracefully 
+  to visually separate selected brain systems.
+- Embedded "Main Function" summaries into the metadata list for rapid pedagogical review.
+- Removed the manual wireframe structural mesh toggles and the auditory system GLB.
+
+
+================================================================================
+PHASE 5: HOUSING OPTIMIZATION, PROGRESS LOGGING & ACADEMIC OUTCOMES (May 31, 2026)
+================================================================================
+
+[User Goals & Prompts]
+- Rotate the housing blueprint visual image 90 degrees clockwise to fix alignment.
+- Remove redundant labels ("LAUNCH SYSTEM INTERFACE"), change h3 title to "EXPLORE THE REAL YOU", 
+  re-name the trigger CTA button from "Atlas" to "Brain" and round its chassis.
+- Re-position the image alignment to 90 degrees counter-clockwise to correctly orient assets.
+- Create a comprehensive "Progress" documentation chronicle reflecting on the 170+ hours 
+  of rigorous prompt-engineering, WebGL shader writing, and asset management required to 
+  build the EPQ.
+- Create an academic referencing block to properly cite literature inspiration and key assets.
+
+[System Implementation & Engineering Actions]
+- Applied rotation state transforms to the physical housing container.
+- Cleaned and tuned padding values, stripping the trailing periods from display headers.
+- Built a premium "Progress" and "References" panel containing properly formatted bibliography items 
+  citing Neurotorium (models), Seung (Connectome framework to pursue an interactive web artefact), 
+  Framer (UI principles), and Tartarotti (tactile digital aesthetics).
+- Relocated this personal development progress chronicle block from the home landing page 
+  to the bottom of the "About Page" to preserve high-concept negative space on landing.
+- Re-positioned and standardized the system footer ("S50839 EPQ PROJECT 2025-2026 • I USE ARCH BTW V4.90") 
+  across both primary views with generous bottom margin clearance.
+
+
+================================================================================
+PHASE 6: RE-BRANDING CONSOLIDATION (June 8, 2026)
+================================================================================
+
+[User Goals & Prompts]
+- Clean up and streamline high-level display text by stripping out "EPQ" prefixes 
+  from the main visual titles while leaving the footer details intact. Rename "EPQ-3D-BRAIN" 
+  to "3D-BRAIN".
+
+[System Implementation & Engineering Actions]
+- Replaced header and title visual strings inside `HomePage.tsx`, `AboutPage.tsx`, 
+  `App.tsx`, and `CanvasErrorBoundary.tsx` from "EPQ-3D-BRAIN" to "3D-BRAIN".
+- Synchronized application metadata records at `metadata.json` to properly publish as `3D-BRAIN`.
+
+
+================================================================================
+PHASE 7: EXHAUSTIVE HISTORY MANIFEST GENERATION (June 12, 2026)
+================================================================================
+
+[User Goals & Prompts]
+- "can you give me all the prompts that i have sent so far in a .txt files and also the outputs"
+- "no i want everythng since the stat of the project"
+
+[System Implementation & Engineering Actions]
+- Consolidated and authored this complete project chronicle tracing back to Phase 1.
+- Saved the records fully in `/prompts_history.txt` and preserved a client-accessible mirror inside 
+  `/public/prompts_history.txt` for durable referencing.
+- Successfully compile and lint testing for production container runtimes.
+
+================================================================================
+================================================================================

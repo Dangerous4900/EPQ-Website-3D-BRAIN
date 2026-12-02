@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, Info, RotateCw, Eye, Layers, Focus, List, EyeOff, Droplet, Download, Ghost, AlertTriangle, Sparkles, Plus, Minus, Maximize, Minimize, Box } from 'lucide-react';
+import { Search, X, Info, RotateCw, Eye, Layers, Focus, List, EyeOff, Droplet, Download, Ghost, AlertTriangle, Sparkles, Plus, Minus, Maximize, Minimize, Box, Activity, Play, Pause, Zap } from 'lucide-react';
 import { useStore, regionsMap } from '../../store/useStore';
+import { BrainActivityPanel } from './BrainActivityPanel';
 
 // A mock database of brain parts for the search and info panel
 const brainDatabase: Record<string, { title: string; description: string; mainFunction: string; functions: string[] }> = {
@@ -420,7 +421,10 @@ export function BrainExplorerUI() {
     triggerExport,
     triggerZoomIn, triggerZoomOut,
     isUIMinimized, setIsUIMinimized,
-    hoveredPart, setHoveredPart
+    hoveredPart, setHoveredPart,
+    isBrainActivityOpen, setIsBrainActivityOpen,
+    activeActivity, setActiveActivity,
+    isActivityLoopPlaying, setIsActivityLoopPlaying
   } = useStore();
   
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -522,10 +526,10 @@ export function BrainExplorerUI() {
   const partInfo = partSetting ? getPartInfo(partSetting.customName) : null;
 
   return (
-    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between pt-24 pb-6 px-6 md:pt-28 md:pb-12 md:px-12">
+    <div className="landscape-compact-explorer fixed inset-0 z-40 pointer-events-none flex flex-col justify-between pt-24 pb-6 px-6 md:pt-28 md:pb-12 md:px-12">
       
       {/* Minimize/Maximize Button */}
-      <div className="absolute top-24 md:top-28 right-6 md:right-12 pointer-events-auto z-[60]">
+      <div className="landscape-compact-drawer absolute top-24 md:top-28 right-6 md:right-12 pointer-events-auto z-[60]" style={{ bottom: 'auto' }}>
         <button
           onClick={() => setIsUIMinimized(!isUIMinimized)}
           className="p-3 rounded-full glass-panel border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all shadow-lg"
@@ -537,14 +541,15 @@ export function BrainExplorerUI() {
 
       {/* Top Bar: Search and Tools */}
       {!isUIMinimized && (
-        <div className="flex justify-between items-start w-full">
-          {/* Tools Panel */}
-          <div className="flex flex-col gap-2 pointer-events-auto">
+        <div className="flex justify-between items-start w-full min-h-0">
+          {/* Tools Panel - scrollable on compact landscape screens */}
+          <div className="flex flex-col gap-2 pointer-events-auto max-h-[calc(100dvh-5.5rem)] md:max-h-[calc(100dvh-8.5rem)] overflow-y-auto pr-1">
             <div className="glass-panel p-2 flex flex-col gap-2">
               <button 
                 onClick={() => {
                   setPartsListOpen(!isPartsListOpen);
                   if (isRegionsOpen) setIsRegionsOpen(false);
+                  if (isBrainActivityOpen) setIsBrainActivityOpen(false);
                 }}
                 className={`p-3 rounded-lg transition-colors flex items-center gap-2 ${isPartsListOpen ? 'bg-white/20 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}
                 title="Parts List"
@@ -557,12 +562,33 @@ export function BrainExplorerUI() {
                 onClick={() => {
                   setIsRegionsOpen(!isRegionsOpen);
                   if (isPartsListOpen) setPartsListOpen(false);
+                  if (isBrainActivityOpen) setIsBrainActivityOpen(false);
                 }}
                 className={`p-3 rounded-lg transition-colors flex items-center gap-2 ${isRegionsOpen ? 'bg-white/20 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}
                 title="Regions Selector"
               >
                 <Box size={20} />
                 <span className="text-sm hidden md:inline">Brain Regions</span>
+              </button>
+
+              <button 
+                onClick={() => {
+                  setIsBrainActivityOpen(!isBrainActivityOpen);
+                  if (isPartsListOpen) setPartsListOpen(false);
+                  if (isRegionsOpen) setIsRegionsOpen(false);
+                }}
+                className={`p-3 rounded-lg transition-all flex items-center gap-2 relative ${
+                  isBrainActivityOpen || activeActivity
+                    ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40 shadow-[0_0_15px_rgba(251,191,36,0.25)]' 
+                    : 'text-white/70 hover:text-white hover:bg-white/10'
+                }`}
+                title="Brain Activity Simulator"
+              >
+                <Activity size={20} className={activeActivity ? 'animate-pulse text-amber-400' : ''} />
+                <span className="text-sm hidden md:inline font-medium">Brain Activity</span>
+                {activeActivity && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping hidden md:block" />
+                )}
               </button>
               
               <div className="h-px bg-white/10 my-1 mx-2" />
@@ -741,7 +767,7 @@ export function BrainExplorerUI() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="absolute bottom-20 md:bottom-24 right-6 md:right-12 w-80 md:w-96 max-h-[calc(100vh-220px)] md:max-h-[calc(100vh-280px)] pointer-events-auto z-40 flex flex-col"
+            className="absolute bottom-16 md:bottom-20 right-4 md:right-12 w-72 md:w-96 max-h-[calc(100dvh-9rem)] pointer-events-auto z-40 flex flex-col"
           >
             <div className="glass-panel p-5 relative overflow-hidden flex flex-col max-h-full">
               {/* Background accent */}
@@ -804,7 +830,7 @@ export function BrainExplorerUI() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="absolute top-24 md:top-28 left-6 md:left-12 bottom-6 w-80 glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
+            className="landscape-compact-drawer absolute top-24 md:top-28 left-6 md:left-12 bottom-6 w-80 max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
           >
             <div className="p-4 border-b border-white/10 flex justify-between items-center bg-black/40">
               <h3 className="font-semibold">Parts</h3>
@@ -891,7 +917,7 @@ export function BrainExplorerUI() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="absolute top-24 md:top-28 left-6 md:left-12 bottom-6 w-80 glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
+            className="landscape-compact-drawer absolute top-24 md:top-28 left-6 md:left-12 bottom-6 w-80 max-w-[calc(100vw-2rem)] glass-panel flex flex-col overflow-hidden pointer-events-auto z-50"
           >
             <div className="p-4 border-b border-white/10 flex justify-between items-center bg-black/40">
               <h3 className="font-semibold">Brain Regions</h3>
@@ -941,9 +967,59 @@ export function BrainExplorerUI() {
         )}
       </AnimatePresence>
 
+      {/* Brain Activity Slide-over Drawer / Panel */}
+      <BrainActivityPanel />
+
+      {/* Floating Active Activity Status Capsule (Bottom Center when drawer is closed) */}
+      <AnimatePresence>
+        {!isUIMinimized && activeActivity && !isBrainActivityOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 pointer-events-auto z-50 flex items-center gap-3 px-4 py-2.5 rounded-full glass-panel border border-amber-500/40 bg-black/85 backdrop-blur-2xl shadow-[0_0_25px_rgba(251,191,36,0.25)]"
+          >
+            <button
+              onClick={() => setIsBrainActivityOpen(true)}
+              className="flex items-center gap-2 text-left group"
+              title="Open Brain Activity Details"
+            >
+              <div className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+              <div>
+                <div className="text-[10px] uppercase font-mono tracking-wider text-amber-300 font-bold">
+                  Simulating Activity
+                </div>
+                <div className="text-xs font-semibold text-white group-hover:text-amber-200 transition-colors">
+                  {activeActivity.title}
+                </div>
+              </div>
+            </button>
+
+            <div className="h-6 w-px bg-white/15 mx-1" />
+
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setIsActivityLoopPlaying(!isActivityLoopPlaying)}
+                className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                title={isActivityLoopPlaying ? "Pause Loop" : "Resume Loop"}
+              >
+                {isActivityLoopPlaying ? <Pause size={13} /> : <Play size={13} />}
+              </button>
+              <button
+                onClick={() => setActiveActivity(null)}
+                className="p-1.5 rounded-full bg-white/10 hover:bg-red-500/30 text-white/60 hover:text-white transition-colors"
+                title="Stop Activity Mode"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Metal Mode Toggle (Bottom Right) */}
       {!isUIMinimized && (
-        <div className="absolute bottom-6 right-6 md:right-12 pointer-events-auto z-50">
+        <div className="absolute bottom-3 md:bottom-6 right-4 md:right-12 pointer-events-auto z-50">
           <button
             onClick={() => setGlassyMode(!glassyMode)}
             className={`flex items-center gap-2 px-4 py-2 rounded-full glass-panel border transition-all duration-300 ${glassyMode ? 'border-amber-400/50 text-amber-100 shadow-[0_0_15px_rgba(251,191,36,0.2)]' : 'border-white/10 text-white/60 hover:text-white hover:border-white/30'}`}
@@ -955,9 +1031,9 @@ export function BrainExplorerUI() {
         </div>
       )}
 
-      {/* Tooltip on Hover */}
+      {/* Tooltip on Hover (desktop/pointer devices) */}
       <AnimatePresence>
-        {hoveredPart && (() => {
+        {hoveredPart && typeof window !== 'undefined' && !window.matchMedia('(pointer: coarse)').matches && (() => {
           const hoveredSetting = partSettings[hoveredPart];
           const hoveredName = hoveredSetting?.customName || hoveredPart.replace('.glb', '').replace(/[\_\.]/g, ' ');
           const hoveredInfo = getPartInfo(hoveredName);

@@ -65,10 +65,10 @@ export function TutorialOverlay() {
 
   if (showWelcome) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-        <div className="glass-panel p-8 max-w-md w-full mx-4 relative animate-in fade-in zoom-in duration-300">
-          <h2 className="text-2xl font-serif mb-4 text-white">Welcome to Brain Explorer</h2>
-          <p className="text-white/80 mb-8 leading-relaxed">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="glass-panel p-6 md:p-8 max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto relative animate-in fade-in zoom-in duration-300">
+          <h2 className="text-xl md:text-2xl font-serif mb-3 text-white">Welcome to Brain Explorer</h2>
+          <p className="text-sm md:text-base text-white/80 mb-6 leading-relaxed">
             Explore the human brain in interactive 3D. Would you like a quick tutorial explaining all the features?
           </p>
           <div className="flex gap-4">
@@ -99,9 +99,9 @@ export function TutorialOverlay() {
 
   const getPositionClasses = () => {
     switch (step.position) {
-      case 'top': return 'top-24 left-1/2 -translate-x-1/2';
-      case 'left': return 'top-1/2 left-24 -translate-y-1/2 md:left-80';
-      case 'bottom': return 'bottom-24 left-1/2 -translate-x-1/2';
+      case 'top': return 'top-16 md:top-24 left-1/2 -translate-x-1/2';
+      case 'left': return 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:left-80 md:translate-x-0';
+      case 'bottom': return 'bottom-16 md:bottom-24 left-1/2 -translate-x-1/2';
       case 'center': default: return 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
     }
   };
@@ -112,7 +112,7 @@ export function TutorialOverlay() {
       <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px]" />
       
       <div className={`absolute ${getPositionClasses()} transition-all duration-500 ease-in-out pointer-events-auto`}>
-        <div className="glass-panel p-6 w-80 shadow-2xl relative">
+        <div className="glass-panel p-5 md:p-6 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-2xl relative">
           <button 
             onClick={() => setIsTutorialActive(false)}
             className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors"

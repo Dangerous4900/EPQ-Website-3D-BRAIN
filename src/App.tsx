@@ -60,7 +60,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className={`relative w-full ${isTransparent ? 'bg-transparent' : 'bg-[#09090b]'} text-white h-screen font-sans overflow-hidden flex flex-col`}>
+      <div className={`relative w-full ${isTransparent ? 'bg-transparent' : 'bg-[#09090b]'} text-white h-[100dvh] font-sans overflow-hidden flex flex-col`}>
         {/* Responsive Custom Cursor with Glow Effect */}
         <CustomCursor />
 
@@ -70,7 +70,7 @@ export default function App() {
         </AnimatePresence>
 
         {/* 3D Canvas Background - Remains loaded for seamless transitions */}
-        <div className="absolute inset-0 z-0 bg-black">
+        <div className="absolute inset-0 z-0 bg-black touch-none">
           <CanvasErrorBoundary>
             <CanvasContainer transparent={isTransparent} />
           </CanvasErrorBoundary>
@@ -92,7 +92,7 @@ export default function App() {
 
         {/* Transparent Navigation Bar - Floating elegantly at the top */}
         {!isEmbed && (
-          <header className="absolute top-0 inset-x-0 z-50 h-20 border-b border-white/5 flex items-center justify-between px-6 md:px-12 backdrop-blur-xs select-none">
+          <header className="landscape-compact-header absolute top-0 inset-x-0 z-50 h-20 border-b border-white/5 flex items-center justify-between px-6 md:px-12 backdrop-blur-xs select-none">
             {/* Branding Logo Area */}
             <button 
               onClick={() => handleNavigate('home')} 

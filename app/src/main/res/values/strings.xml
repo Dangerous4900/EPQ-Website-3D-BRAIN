@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">3D-BRAIN</string>
+    <string name="loading_title">Initializing Local Neural Atlas</string>
+    <string name="loading_subtitle">Loading offline 3D anatomical models…</string>
+    <string name="missing_assets_title">Local Web Bundle Not Found</string>
+    <string name="missing_assets_body">Run npm run build and npm run sync:android before building the APK to bundle all offline 3D models into app/src/main/assets/www.</string>
+    <string name="export_saved">Saved 3D brain model locally</string>
+    <string name="export_failed">Failed to save 3D brain model</string>
+</resources>

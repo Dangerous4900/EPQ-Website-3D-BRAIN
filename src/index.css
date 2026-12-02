@@ -10,9 +10,30 @@
 }
 
 @layer base {
-  body {
+  html, body {
     @apply bg-black text-white antialiased overflow-x-hidden;
     font-family: var(--font-sans);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Compact landscape viewport adjustments for Android phones & tablets */
+@media (max-height: 560px) and (orientation: landscape) {
+  .landscape-compact-header {
+    height: 3.5rem !important;
+    padding-left: max(1rem, env(safe-area-inset-left)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right)) !important;
+  }
+  .landscape-compact-explorer {
+    padding-top: 4rem !important;
+    padding-bottom: 0.75rem !important;
+    padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+  }
+  .landscape-compact-drawer {
+    top: 4rem !important;
+    bottom: 0.75rem !important;
   }
 }
 

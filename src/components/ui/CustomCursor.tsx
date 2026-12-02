@@ -4,6 +4,7 @@ import { useStore } from '../../store/useStore';
 export function CustomCursor() {
   const [isHovered, setIsHovered] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
   const hoveredPart = useStore((state) => state.hoveredPart);
   const activeHover = isHovered || !!hoveredPart;
   
@@ -11,8 +12,14 @@ export function CustomCursor() {
   
   const mousePos = useRef({ x: -100, y: -100 });
   const currentPos = useRef({ x: -100, y: -100 });
+
+  useEffect(() => {
+    const coarse = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    setIsTouchDevice(coarse);
+  }, []);
   
   useEffect(() => {
+    if (isTouchDevice) return;
     let animationFrameId: number;
     let initialized = false;
     

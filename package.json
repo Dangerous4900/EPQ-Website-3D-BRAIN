@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node generateList.cjs && vite build",
+    "build": "node generateList.cjs && vite build && node scripts/sync-android-assets.cjs",
+    "sync:android": "node scripts/sync-android-assets.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit"

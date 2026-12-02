@@ -33,13 +33,18 @@ const noiseTexture = (() => {
 
 // Preload all models
 modelsList.forEach((model) => {
-  // Use absolute path for preloading
-  const modelUrl = `/models/${model}`;
+  // Use relative path for local/offline & Android WebViewAssetLoader compatibility
+  const modelUrl = `./models/${model}`;
   useGLTF.preload(modelUrl);
 });
 
 export function BrainParts() {
-  const { selectedPart, focusedPart, setSelectedPart, searchQuery, meshMode, isDissected, partSettings, initPartSettings, exportTrigger, fadeUnselected, transparencyLevel, sliceX, sliceY, sliceZ, glassyMode } = useStore();
+  const { 
+    selectedPart, focusedPart, setSelectedPart, searchQuery, meshMode, isDissected, 
+    partSettings, initPartSettings, exportTrigger, fadeUnselected, transparencyLevel, 
+    sliceX, sliceY, sliceZ, glassyMode,
+    activeActivity, isActivityLoopPlaying, activityFiringStageIndex, setActivityFiringStageIndex, activitySpeed
+  } = useStore();
   const groupRef = useRef<THREE.Group>(null);
 
   // Shared clipping planes to reduce resource overhead
@@ -58,6 +63,20 @@ export function BrainParts() {
     clipPlaneZ.constant = sliceZ;
   });
 
+  // Neural activity animation loop
+  useEffect(() => {
+    if (!activeActivity || !isActivityLoopPlaying || !activeActivity.stages || activeActivity.stages.length === 0) {
+      return;
+    }
+
+    const intervalDuration = activitySpeed === 'slow' ? 2400 : activitySpeed === 'fast' ? 850 : 1500;
+    const interval = setInterval(() => {
+      setActivityFiringStageIndex((activityFiringStageIndex + 1) % activeActivity.stages.length);
+    }, intervalDuration);
+
+    return () => clearInterval(interval);
+  }, [activeActivity, isActivityLoopPlaying, activityFiringStageIndex, activitySpeed, setActivityFiringStageIndex]);
+
   useEffect(() => {
     initPartSettings(modelsList);
   }, [initPartSettings]);
@@ -68,7 +87,22 @@ export function BrainParts() {
       exporter.parse(
         groupRef.current,
         (gltf) => {
-          const blob = new Blob([gltf as ArrayBuffer], { type: 'application/octet-stream' });
+          const buffer = gltf as ArrayBuffer;
+          const androidBridge = (window as unknown as {
+            AndroidBridge?: { saveGlbBase64?: (data: string, name: string) => void };
+          }).AndroidBridge;
+          if (androidBridge?.saveGlbBase64) {
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+              binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+            }
+            androidBridge.saveGlbBase64(btoa(binary), 'brain_model.glb');
+            return;
+          }
+
+          const blob = new Blob([buffer], { type: 'application/octet-stream' });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.style.display = 'none';
@@ -131,16 +165,30 @@ function BrainPartWrapper({
 }: { 
   url: string, selectedPart: string | null, focusedPart: string | null, isSearching: boolean, query: string, meshMode: boolean, isDissected: boolean, transparencyLevel: number, sliceX: number, sliceY: number, sliceZ: number, fadeUnselected: boolean, glassyMode: boolean, clippingPlanes: THREE.Plane[], customName: string, onClick: (id: string) => void 
 }) {
-  const { activeRegion, partSettings, hoveredPart, setHoveredPart } = useStore();
+  const { activeRegion, partSettings, hoveredPart, setHoveredPart, activeActivity, isActivityLoopPlaying, activityFiringStageIndex } = useStore();
   const settings = partSettings[url];
-  // Use absolute path for loading
-  const modelUrl = `/models/${url}`;
+  // Use relative path for local/offline & Android WebViewAssetLoader compatibility
+  const modelUrl = `./models/${url}`;
   const { scene } = useGLTF(modelUrl);
   const clonedScene = useMemo(() => scene.clone(), [scene]);
   const primitiveRef = useRef<THREE.Object3D>(null);
   const [isHovered, setIsHovered] = useState(false);
   
   const isSlicing = useMemo(() => sliceX < 29.9 || sliceY < 29.9 || sliceZ < 29.9, [sliceX, sliceY, sliceZ]);
+
+  const isActivityMode = !!activeActivity;
+  const isActivityPart = useMemo(() => {
+    if (!activeActivity) return false;
+    return activeActivity.partIds.includes(url);
+  }, [activeActivity, url]);
+
+  const isCurrentlyFiringStage = useMemo(() => {
+    if (!activeActivity || !isActivityLoopPlaying || !activeActivity.stages || activeActivity.stages.length === 0) {
+      return false;
+    }
+    const currentStage = activeActivity.stages[activityFiringStageIndex];
+    return currentStage ? currentStage.partIds.includes(url) : false;
+  }, [activeActivity, isActivityLoopPlaying, activityFiringStageIndex, url]);
 
   const isSubcorticalPart = useMemo(() => {
     // These specific IDs should NOT be solid inner parts anymore (requested to be moved from inner/solid to outer/transparent)
@@ -333,15 +381,21 @@ function BrainPartWrapper({
   let isSelected = selectedPart === url;
   let isFaded = false;
 
-  // 1. Regions Interactive Isolation (from Perfect state):
+  // 1. Brain Activity Mode Isolation:
+  // In Brain Activity mode, only parts involved in the activity are highlighted. All other parts are faded.
+  if (isActivityMode) {
+    if (!isActivityPart) {
+      isFaded = true;
+    }
+  }
+  // 2. Regions Interactive Isolation (from Perfect state):
   // When a region is active, only parts within that region can be hovered or clicked. Other parts are faded and non-interactive.
-  if (activeRegion && !isPartInActiveRegion) {
+  else if (activeRegion && !isPartInActiveRegion) {
     isFaded = true;
   }
-
-  // 2. Global fade logic:
+  // 3. Global fade logic:
   // If fadeUnselected is active, fade anything that isn't selected or matches search.
-  if (fadeUnselected) {
+  else if (fadeUnselected) {
     const isAnyActive = selectedPart || isSearching;
     if (isAnyActive) {
       const isCurrentActive = isSelected;
@@ -518,6 +572,29 @@ function BrainPartWrapper({
             mat.metalness = glassyMode ? 0.9 : 0.2;
             mat.roughness = glassyMode ? 0.1 : 0.4;
           }
+        } else if (isActivityMode && isActivityPart) {
+          // Brain Activity Mode Active Parts - highlighted in hover effect color (#c9a882)
+          mat.color.set('#c9a882');
+          mat.opacity = 1.0;
+          mat.wireframe = false;
+          if (isCurrentlyFiringStage) {
+            // Actively firing neural stage in the animation loop
+            mat.emissive.set('#c9a882');
+            mat.emissiveIntensity = 0.65;
+          } else {
+            // General active network member
+            mat.emissive.set('#4d3b2b');
+            mat.emissiveIntensity = 0.2;
+          }
+          if (mat instanceof THREE.MeshPhysicalMaterial) {
+            mat.transmission = 0;
+            mat.metalness = glassyMode ? 0.95 : 0.2;
+            mat.roughness = glassyMode ? 0.1 : 0.4;
+            mat.clearcoat = glassyMode ? 1.0 : 0.0;
+          } else {
+            mat.metalness = glassyMode ? 0.9 : 0.2;
+            mat.roughness = glassyMode ? 0.1 : 0.4;
+          }
         } else if (isHovered && !meshMode && !fadeUnselected) {
           mat.color.set('#c9a882'); // Uniform elegant gold/tan bronze hover highlight for all parts
           mat.opacity = 1;
@@ -662,8 +739,28 @@ function BrainPartWrapper({
     focusedPart, 
     hoveredPart, 
     fadeUnselected, 
-    clippingPlanes
+    clippingPlanes,
+    isActivityMode,
+    isActivityPart,
+    isCurrentlyFiringStage,
+    activeActivity
   ]);
+
+  // Animate dynamic neural activity pulse when actively firing
+  useFrame((state) => {
+    if (isActivityMode && isActivityPart && isCurrentlyFiringStage) {
+      clonedScene.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh && !child.userData.isBackface) {
+          const mesh = child as THREE.Mesh;
+          const mat = mesh.userData.managedMaterial as THREE.MeshStandardMaterial;
+          if (mat && mat.emissive) {
+            const wave = (Math.sin(state.clock.elapsedTime * 6) + 1) * 0.5;
+            mat.emissiveIntensity = 0.4 + wave * 0.5;
+          }
+        }
+      });
+    }
+  });
 
   // Animate dissection
   useFrame(() => {
