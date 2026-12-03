@@ -22,11 +22,12 @@ import { NotFoundPage } from './components/ui/NotFoundPage';
 import { WhiteSpiralBackground } from './components/ui/WhiteSpiralBackground';
 import { useStore } from './store/useStore';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function App() {
   const [isEmbed, setIsEmbed] = useState(false);
   const [isTransparent, setIsTransparent] = useState(false);
-  const { isModelLoaded } = useStore();
+  const { isModelLoaded, isUIMinimized, isTopBarHidden, setIsTopBarHidden } = useStore();
   const [activeTab, setActiveTab] = useState<'home' | 'brain' | 'about' | '404'>('home');
 
   useEffect(() => {
@@ -90,8 +91,8 @@ export default function App() {
           }`} 
         />
 
-        {/* Transparent Navigation Bar - Floating elegantly at the top */}
-        {!isEmbed && (
+        {/* Transparent Navigation Bar - Hidden when Hide UI is active on 3D Brain or when Top Bar Hide is toggled */}
+        {!isEmbed && !(activeTab === 'brain' && isUIMinimized) && !isTopBarHidden && (
           <header className="landscape-compact-header absolute top-0 inset-x-0 z-50 h-20 border-b border-white/5 flex items-center justify-between px-6 md:px-12 backdrop-blur-xs select-none">
             {/* Branding Logo Area */}
             <button 
@@ -103,7 +104,7 @@ export default function App() {
               </div>
             </button>
 
-            {/* Main Tabs List */}
+            {/* Main Tabs List + Top Bar Hide Button */}
             <nav className="flex items-center gap-1 md:gap-2">
               {(['home', 'brain', 'about'] as const).map((tab) => {
                 const isActive = activeTab === tab;
@@ -130,8 +131,29 @@ export default function App() {
                   </button>
                 );
               })}
+
+              <button
+                onClick={() => setIsTopBarHidden(true)}
+                className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium tracking-wide uppercase text-white/60 hover:text-white hover:bg-white/10 border border-white/10 transition-all duration-300 font-sans cursor-pointer"
+                title="Hide top bar"
+              >
+                <EyeOff size={14} />
+                <span className="hidden sm:inline">Hide</span>
+              </button>
             </nav>
           </header>
+        )}
+
+        {/* Restore Top Bar pill when only the top bar is hidden */}
+        {!isEmbed && !(activeTab === 'brain' && isUIMinimized) && isTopBarHidden && (
+          <button
+            onClick={() => setIsTopBarHidden(false)}
+            className="fixed top-3 right-4 md:right-12 z-[65] flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel border border-white/15 text-white/70 hover:text-white hover:bg-white/10 text-[11px] font-medium uppercase tracking-wider transition-all shadow-lg cursor-pointer"
+            title="Show top navigation bar"
+          >
+            <Eye size={13} />
+            <span>Show Bar</span>
+          </button>
         )}
 
         {/* Render main page content modules */}

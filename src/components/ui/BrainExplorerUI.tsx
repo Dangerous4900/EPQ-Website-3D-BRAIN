@@ -421,6 +421,8 @@ export function BrainExplorerUI() {
     triggerExport,
     triggerZoomIn, triggerZoomOut,
     isUIMinimized, setIsUIMinimized,
+    isAutoHidden, triggerAutoHide, wakeFromAutoHide,
+    isTopBarHidden,
     showWelcome, isTutorialActive,
     hoveredPart, setHoveredPart,
     isBrainActivityOpen, setIsBrainActivityOpen,
@@ -464,15 +466,30 @@ export function BrainExplorerUI() {
     };
   }, []);
 
-  // Automatically enable Hide UI mode if no touch/input is detected for 1 minute (60s)
+  // Automatically enable Hide UI mode after 1 minute (60s) of no input, and wake UI on touch
   useEffect(() => {
+    if (isAutoHidden) {
+      const handleWake = () => {
+        wakeFromAutoHide();
+      };
+      const wakeEvents: Array<keyof WindowEventMap> = ['touchstart', 'pointerdown', 'keydown'];
+      wakeEvents.forEach((evt) =>
+        window.addEventListener(evt, handleWake, { passive: true, capture: true })
+      );
+      return () => {
+        wakeEvents.forEach((evt) =>
+          window.removeEventListener(evt, handleWake, { capture: true })
+        );
+      };
+    }
+
     if (isUIMinimized || showWelcome || isTutorialActive) return;
 
     let inactivityTimer: ReturnType<typeof setTimeout>;
     const resetInactivityTimer = () => {
       clearTimeout(inactivityTimer);
       inactivityTimer = setTimeout(() => {
-        setIsUIMinimized(true);
+        triggerAutoHide();
       }, 60_000);
     };
 
@@ -496,7 +513,7 @@ export function BrainExplorerUI() {
         window.removeEventListener(evt, resetInactivityTimer, { capture: true })
       );
     };
-  }, [isUIMinimized, showWelcome, isTutorialActive, setIsUIMinimized]);
+  }, [isAutoHidden, isUIMinimized, showWelcome, isTutorialActive, triggerAutoHide, wakeFromAutoHide]);
 
   const blacklist = useMemo(() => [
     '1.1.5.0.0.glb', '1.1.7.0.0.glb', '1.1.8.0.0.glb', '4.0.0.0.0.glb',
@@ -561,25 +578,27 @@ export function BrainExplorerUI() {
   const partInfo = partSetting ? getPartInfo(partSetting.customName) : null;
 
   return (
-    <div className="landscape-compact-explorer fixed inset-0 z-40 pointer-events-none flex flex-col justify-between pt-24 pb-6 px-6 md:pt-28 md:pb-12 md:px-12">
+    <div className={`${isTopBarHidden ? 'pt-4 md:pt-6 pb-6 px-4 md:pb-12 md:px-12' : 'landscape-compact-explorer pt-24 pb-6 px-6 md:pt-28 md:pb-12 md:px-12'} fixed inset-0 z-40 pointer-events-none flex flex-col justify-between`}>
       
-      {/* Minimize/Maximize (Hide UI) Button - Bottom Left */}
-      <div className="absolute bottom-3 md:bottom-6 left-4 md:left-12 pointer-events-auto z-[60]">
-        <button
-          onClick={() => setIsUIMinimized(!isUIMinimized)}
-          className="flex items-center gap-2 px-3.5 py-2.5 rounded-full glass-panel border border-white/20 text-white/75 hover:text-white hover:bg-white/10 transition-all shadow-lg"
-          title={isUIMinimized ? "Show Atlas UI" : "Hide Atlas UI"}
-        >
-          {isUIMinimized ? <Maximize size={18} /> : <Minimize size={18} />}
-          <span className="text-xs font-medium">{isUIMinimized ? "Show UI" : "Hide UI"}</span>
-        </button>
-      </div>
+      {/* Minimize/Maximize (Hide UI) Button - Bottom Left (also hidden during 1-min auto-hide) */}
+      {!isAutoHidden && (
+        <div className="absolute bottom-3 md:bottom-6 left-4 md:left-12 pointer-events-auto z-[60]">
+          <button
+            onClick={() => setIsUIMinimized(!isUIMinimized)}
+            className="flex items-center gap-2 px-3.5 py-2.5 rounded-full glass-panel border border-white/20 text-white/75 hover:text-white hover:bg-white/10 transition-all shadow-lg"
+            title={isUIMinimized ? "Show Atlas UI" : "Hide Atlas UI"}
+          >
+            {isUIMinimized ? <Maximize size={18} /> : <Minimize size={18} />}
+            <span className="text-xs font-medium">{isUIMinimized ? "Show UI" : "Hide UI"}</span>
+          </button>
+        </div>
+      )}
 
       {/* Top Bar: Search and Tools */}
       {!isUIMinimized && (
         <div className="flex justify-between items-start w-full min-h-0">
           {/* Tools Panel - scrollable on compact landscape screens */}
-          <div className="flex flex-col gap-2 pointer-events-auto max-h-[calc(100dvh-9rem)] md:max-h-[calc(100dvh-11rem)] overflow-y-auto pr-1">
+          <div className={`flex flex-col gap-2 pointer-events-auto ${isTopBarHidden ? 'max-h-[calc(100dvh-5.5rem)] md:max-h-[calc(100dvh-7rem)]' : 'max-h-[calc(100dvh-9rem)] md:max-h-[calc(100dvh-11rem)]'} overflow-y-auto pr-1`}>
             <div className="glass-panel p-2 flex flex-col gap-2">
               <button 
                 onClick={() => {

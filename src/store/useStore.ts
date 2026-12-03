@@ -114,6 +114,11 @@ interface AppState {
   triggerZoomOut: () => void;
   isUIMinimized: boolean;
   setIsUIMinimized: (minimized: boolean) => void;
+  isAutoHidden: boolean;
+  triggerAutoHide: () => void;
+  wakeFromAutoHide: () => void;
+  isTopBarHidden: boolean;
+  setIsTopBarHidden: (hidden: boolean) => void;
   exportTrigger: number;
   triggerExport: () => void;
   showWelcome: boolean;
@@ -367,7 +372,14 @@ export const useStore = create<AppState>((set) => ({
   zoomOutTrigger: 0,
   triggerZoomOut: () => set((state) => ({ zoomOutTrigger: state.zoomOutTrigger + 1 })),
   isUIMinimized: false,
-  setIsUIMinimized: (minimized) => set({ isUIMinimized: minimized }),
+  setIsUIMinimized: (minimized) => set({ isUIMinimized: minimized, isAutoHidden: false }),
+  isAutoHidden: false,
+  triggerAutoHide: () => set({ isUIMinimized: true, isAutoHidden: true }),
+  wakeFromAutoHide: () => set((state) => (
+    state.isAutoHidden ? { isUIMinimized: false, isAutoHidden: false } : state
+  )),
+  isTopBarHidden: false,
+  setIsTopBarHidden: (hidden) => set({ isTopBarHidden: hidden }),
   exportTrigger: 0,
   triggerExport: () => set((state) => ({ exportTrigger: state.exportTrigger + 1 })),
   showWelcome: true,
